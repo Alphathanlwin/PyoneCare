@@ -167,22 +167,29 @@ VITE_API_BASE_URL=http://localhost:8000/api/v1
 
 ### Run Locally
 
-```bash
-# Terminal 1 — Backend
-cd backend
-alembic upgrade head
-uvicorn main:app --host 0.0.0.0 --port 8000
+From the repo root, one command starts both servers:
 
-# Terminal 2 — Frontend
-cd frontend
+```bash
 npm run dev
 ```
 
-Frontend: `http://localhost:5173` (proxies `/api` to port 8000)
+- Backend: `http://localhost:8000` (opens in its own terminal window)
+- Frontend: `http://localhost:5173` (proxies `/api` to port 8000)
+
+The backend runs without `--reload`, because on Windows uvicorn's reloader breaks
+the Prolog subprocess. Closing the frontend (Ctrl+C) also shuts the backend down.
+
+First run only — apply migrations:
+
+```bash
+cd backend
+alembic upgrade head
+```
 
 For phone/LAN testing with camera and geolocation:
 
 ```powershell
+cd frontend
 $env:HTTPS=1; npm run dev
 # Then open https://<your-lan-ip>:5173
 ```
