@@ -89,10 +89,14 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
 
 export function speak(text: string, options: SpeakOptions = {}): SpeechHandle {
   const { onStart, onEnd } = options;
-  const hasSpeech = typeof window !== 'undefined' && 'speechSynthesis' in window;
+  // `'speechSynthesis' in window` isn't enough — some setups expose the
+  // property but leave it null (or with a stubbed/blocked API), and calling
+  // .cancel() on it throws. Guard on truthiness and never let the speech
+  // layer take the whole app down: fall back to the timer contract.
+  const synth = typeof window !== 'undefined' && window.speechSynthesis ? window.speechSynthesis : null;
   const duration = Math.max(900, (text || '').split(/\s+/).length * 260);
 
-  if (!hasSpeech || !text) {
+  if (!synth || !text) {
     onStart?.();
     const timer = setTimeout(() => onEnd?.(), duration);
     return { cancel: () => clearTimeout(timer) };
@@ -117,7 +121,11 @@ export function speak(text: string, options: SpeakOptions = {}): SpeechHandle {
 
   // Stop whatever is currently speaking right away, even though the new
   // utterance can't start until the voice list resolves a tick later.
-  window.speechSynthesis.cancel();
+  try {
+    synth.cancel();
+  } catch {
+    /* broken speech API — the safety timer still guarantees onEnd */
+  }
 
   const startUtterance = (voice: SpeechSynthesisVoice | null) => {
     if (cancelled) return;
@@ -134,7 +142,11 @@ export function speak(text: string, options: SpeakOptions = {}): SpeechHandle {
     utterance.onend = finish;
     utterance.onerror = finish;
 
-    window.speechSynthesis.speak(utterance);
+    try {
+      synth.speak(utterance);
+    } catch {
+      finish();
+    }
   };
 
   // If the voice list is already populated this resolves synchronously-ish on
@@ -147,13 +159,21 @@ export function speak(text: string, options: SpeakOptions = {}): SpeechHandle {
       cancelled = true;
       settled = true;
       if (safetyTimer) clearTimeout(safetyTimer);
-      window.speechSynthesis.cancel();
+      try {
+        synth.cancel();
+      } catch {
+        /* ignore */
+      }
     },
   };
 }
 
 export function stopSpeaking(): void {
   if (typeof window !== 'undefined' && window.speechSynthesis) {
-    window.speechSynthesis.cancel();
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      /* ignore */
+    }
   }
 }

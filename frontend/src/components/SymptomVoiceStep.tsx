@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AiGuide from './AiGuide';
 import ProgressDots from './ProgressDots';
 import { SYMPTOM_QUESTIONS, initialSymptoms } from '../data/symptomQuestions';
@@ -19,8 +19,20 @@ function SymptomVoiceStep({ onComplete }: SymptomVoiceStepProps) {
   // plain boolean reset on every index change — avoids a synchronous setState
   // in an effect; "answerable" just falls out of the comparison below.
   const [answerableIndex, setAnswerableIndex] = useState(-1);
+  const answerInProgress = useRef(false);
 
   const question = SYMPTOM_QUESTIONS[index];
+
+  useEffect(() => {
+    answerInProgress.current = false;
+  }, [index]);
+
+  useEffect(() => {
+    if (!question) onComplete(answers);
+  }, [question, answers, onComplete]);
+
+  if (!question) return null;
+
   const answerable = answerableIndex === index;
   const pose = confirming ? 'great_job' : 'idle';
   const caption = confirming ? 'Got it, thanks!' : question.question;
@@ -30,6 +42,9 @@ function SymptomVoiceStep({ onComplete }: SymptomVoiceStepProps) {
   };
 
   const handleAnswer = (value: boolean) => {
+    if (!question || !answerable || answerInProgress.current) return;
+    answerInProgress.current = true;
+
     const next: SymptomMap = { ...answers, [question.key]: value };
     setAnswers(next);
     setConfirming(true);

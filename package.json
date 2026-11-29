@@ -3,5 +3,20 @@
   "private": true,
   "scripts": {
     "dev": "dev.bat"
-  }
+  },
+  "version": "1.0.0",
+  "description": "A full-stack oral health triage application that combines computer vision, a Prolog-based expert system, and LLM-grounded chat to help patients assess dental conditions and locate nearby clinics.",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alphathanlwin/PyoneCare.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Alphathanlwin/PyoneCare/issues"
+  },
+  "homepage": "https://github.com/Alphathanlwin/PyoneCare#readme"
 }

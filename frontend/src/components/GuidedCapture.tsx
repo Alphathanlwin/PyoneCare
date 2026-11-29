@@ -44,12 +44,19 @@ function GuidedCapture({ onComplete }: GuidedCaptureProps) {
   useEffect(() => {
     let cancelled = false;
     const getUserMedia = navigator.mediaDevices?.getUserMedia?.bind(navigator.mediaDevices);
-    const request = getUserMedia
-      ? getUserMedia({
-          video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } },
-          audio: false,
-        })
-      : Promise.reject(new Error('getUserMedia unsupported'));
+    let request: Promise<MediaStream>;
+    try {
+      request = getUserMedia
+        ? getUserMedia({
+            video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 720 } },
+            audio: false,
+          })
+        : Promise.reject(new Error('getUserMedia unsupported'));
+    } catch {
+      // Some browsers/extensions throw synchronously instead of rejecting.
+      // An uncaught throw here would unmount the whole app to a blank page.
+      request = Promise.reject(new Error('getUserMedia threw'));
+    }
 
     request
       .then((stream) => {
