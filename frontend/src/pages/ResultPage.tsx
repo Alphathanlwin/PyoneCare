@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getAssessment } from '../api/assessment';
+import { useLanguage } from '../context/LanguageContext';
 import AiGuide from '../components/AiGuide';
 import RiskBadge from '../components/RiskBadge';
 import DiagnosisCard from '../components/DiagnosisCard';
@@ -22,6 +23,7 @@ function ResultPage() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const initialAssessment = (location.state as ResultLocationState | null)?.assessment ?? null;
 
@@ -45,7 +47,7 @@ function ResultPage() {
         }
       } catch {
         if (!cancelled) {
-          setError('Could not load this assessment result.');
+          setError(t('result.loadError'));
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -56,14 +58,14 @@ function ResultPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, assessment]);
+  }, [id, assessment, t]);
 
   if (loading) {
     return (
       <div className="container result-page">
         <div className="result-loading">
           <span className="spinner"></span>
-          Loading your result...
+          {t('result.loading')}
         </div>
       </div>
     );
@@ -73,9 +75,9 @@ function ResultPage() {
     return (
       <div className="container result-page">
         <div className="result-error">
-          <p>{error || 'This assessment could not be found.'}</p>
+          <p>{error || t('result.notFound')}</p>
           <button type="button" className="btn-primary" onClick={() => navigate('/')}>
-            Back to Dashboard
+            {t('result.backToDashboard')}
           </button>
         </div>
       </div>
@@ -86,7 +88,9 @@ function ResultPage() {
   const recommendations: Recommendation[] = diagnoses.flatMap((d) =>
     (d.recommendations || []).map((r) => ({
       ...r,
-      conditionLabel: CONDITION_LABELS[d.condition] || d.condition,
+      conditionLabel: CONDITION_LABELS[d.condition]
+        ? t(`conditions.${d.condition}`)
+        : d.condition,
     }))
   );
 
@@ -99,16 +103,16 @@ function ResultPage() {
         </div>
 
         <div className="result-ava-row">
-          <AiGuide state="reveal" caption={buildResultSummary(assessment)} size="sm" layout="float" />
+          <AiGuide state="reveal" caption={buildResultSummary(assessment, t)} size="sm" layout="float" />
         </div>
 
-        <h1 className="page-title">Your Assessment Result</h1>
+        <h1 className="page-title">{t('result.title')}</h1>
       </div>
 
       <section className="result-section">
-        <h2 className="result-section-title">Conditions Detected</h2>
+        <h2 className="result-section-title">{t('result.conditionsDetected')}</h2>
         {diagnoses.length === 0 ? (
-          <p className="text-muted">No specific conditions were detected. Keep up your oral hygiene routine!</p>
+          <p className="text-muted">{t('result.noConditions')}</p>
         ) : (
           <div className="diagnosis-list">
             {diagnoses.map((d) => (
@@ -125,7 +129,7 @@ function ResultPage() {
 
       {recommendations.length > 0 && (
         <section className="result-section">
-          <h2 className="result-section-title">Recommendations</h2>
+          <h2 className="result-section-title">{t('result.recommendations')}</h2>
           <div className="recommendation-timeline">
             {recommendations.map((r) => (
               <RecommendationCard key={r.id} action={r.action} urgency={r.urgency} conditionLabel={r.conditionLabel} />
@@ -135,26 +139,26 @@ function ResultPage() {
       )}
 
       <section className="result-section">
-        <h2 className="result-section-title">Find a Dentist</h2>
+        <h2 className="result-section-title">{t('result.findDentist')}</h2>
         <NearbyClinics />
       </section>
 
       <section className="result-section">
-        <h2 className="result-section-title">Have a Question?</h2>
+        <h2 className="result-section-title">{t('result.haveQuestion')}</h2>
         <ChatPanel assessmentId={assessment.id} />
       </section>
 
       <div className="result-disclaimer">
         <InfoIcon />
-        This is not a medical diagnosis. Consult a licensed dentist for an accurate evaluation.
+        {t('result.disclaimer')}
       </div>
 
       <div className="result-actions">
         <button type="button" className="btn-secondary" onClick={() => navigate('/history')}>
-          View History
+          {t('result.viewHistory')}
         </button>
         <button type="button" className="btn-primary" onClick={() => navigate('/assessment/new')}>
-          Start New Assessment
+          {t('result.startNew')}
         </button>
       </div>
     </div>

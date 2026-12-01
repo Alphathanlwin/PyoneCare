@@ -1,4 +1,5 @@
 import { useTheme } from '../context/ThemeContext';
+import { useLanguage } from '../context/LanguageContext';
 
 function SunIcon() {
   return (
@@ -29,14 +30,15 @@ function MoonIcon() {
 
 function ThemeToggle() {
   const { theme, setTheme } = useTheme();
+  const { t } = useLanguage();
 
   return (
-    <div className="theme-toggle" role="radiogroup" aria-label="Theme">
+    <div className="theme-toggle" role="radiogroup" aria-label={t('nav.theme')}>
       <button
         type="button"
         role="radio"
         aria-checked={theme === 'light'}
-        aria-label="Light theme"
+        aria-label={t('nav.lightTheme')}
         className={`theme-toggle-option ${theme === 'light' ? 'theme-toggle-option--active' : ''}`}
         onClick={() => setTheme('light')}
       >
@@ -46,7 +48,7 @@ function ThemeToggle() {
         type="button"
         role="radio"
         aria-checked={theme === 'dark'}
-        aria-label="Dark theme"
+        aria-label={t('nav.darkTheme')}
         className={`theme-toggle-option ${theme === 'dark' ? 'theme-toggle-option--active' : ''}`}
         onClick={() => setTheme('dark')}
       >

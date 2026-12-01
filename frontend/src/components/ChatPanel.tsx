@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { chatExplain } from '../api/chat';
+import { useLanguage } from '../context/LanguageContext';
 import { speak, stopSpeaking, type SpeechHandle } from '../utils/speech';
 import { apiErrorMessage } from '../utils/apiError';
 import type { ChatMessage } from '../types/ui';
-
-const CHAT_ERROR_FALLBACK =
-  "Dr. Ava's chat assistant is unavailable right now — please try again later.";
 
 interface ChatPanelProps {
   assessmentId: string;
@@ -15,6 +13,7 @@ interface ChatPanelProps {
 // own data via /chat/explain. Dr. Ava optionally speaks each answer aloud —
 // the speaker toggle lets the user turn that off without losing the chat.
 function ChatPanel({ assessmentId }: ChatPanelProps) {
+  const { t } = useLanguage();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
@@ -64,7 +63,7 @@ function ChatPanel({ assessmentId }: ChatPanelProps) {
         return next;
       });
     } catch (err) {
-      setError(apiErrorMessage(err, CHAT_ERROR_FALLBACK));
+      setError(apiErrorMessage(err, t('chat.errorFallback')));
     } finally {
       setLoading(false);
     }
@@ -92,25 +91,25 @@ function ChatPanel({ assessmentId }: ChatPanelProps) {
   return (
     <div className="chat-panel">
       <div className="chat-panel-header">
-        <span className="chat-panel-title">Ask Dr. Ava about this result</span>
+        <span className="chat-panel-title">{t('chat.title')}</span>
         <button
           type="button"
           className={`chat-voice-toggle ${voiceEnabled ? 'chat-voice-toggle--on' : ''}`}
           onClick={toggleVoice}
           aria-pressed={voiceEnabled}
-          title={voiceEnabled ? 'Turn off spoken answers' : 'Turn on spoken answers'}
+          title={voiceEnabled ? t('chat.voiceOff') : t('chat.voiceOn')}
         >
           {voiceEnabled ? <SpeakerOnIcon /> : <SpeakerOffIcon />}
         </button>
       </div>
-      <p className="chat-panel-hint">Answers are limited to this assessment's own results.</p>
+      <p className="chat-panel-hint">{t('chat.hint')}</p>
 
       {messages.length > 0 && (
         <div className="chat-messages" ref={listRef}>
           {messages.map((message, i) => (
             <div key={i} className={`chat-message chat-message--${message.role}`}>
               {message.role === 'assistant' && speakingIndex === i && (
-                <span className="chat-message-speaking">Dr. Ava is speaking…</span>
+                <span className="chat-message-speaking">{t('chat.speaking')}</span>
               )}
               <p>{message.text}</p>
             </div>
@@ -118,7 +117,7 @@ function ChatPanel({ assessmentId }: ChatPanelProps) {
           {loading && (
             <div className="chat-message chat-message--assistant chat-message--loading">
               <span className="spinner"></span>
-              Dr. Ava is thinking...
+              {t('chat.thinking')}
             </div>
           )}
         </div>
@@ -130,7 +129,7 @@ function ChatPanel({ assessmentId }: ChatPanelProps) {
         <textarea
           className="form-input chat-input"
           rows={1}
-          placeholder="e.g. Why was I flagged for gingivitis?"
+          placeholder={t('chat.placeholder')}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -142,7 +141,7 @@ function ChatPanel({ assessmentId }: ChatPanelProps) {
           onClick={handleSend}
           disabled={loading || !question.trim()}
         >
-          {loading ? <span className="spinner"></span> : 'Send'}
+          {loading ? <span className="spinner"></span> : t('chat.send')}
         </button>
       </div>
     </div>

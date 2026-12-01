@@ -1,19 +1,27 @@
+import { useLanguage, type TranslateFn } from '../context/LanguageContext';
 import { CONDITION_LABELS } from '../data/clinicalLabels';
 
-function formatTriggeredRule(rule: string): string {
+function conditionLabel(t: TranslateFn, condition: string): string {
+  const key = condition.toUpperCase();
+  return CONDITION_LABELS[key] ? t(`conditions.${key}`) : condition;
+}
+
+function formatTriggeredRule(t: TranslateFn, rule: string): string {
   const match = /^(\w+)\(([^)]*)\)$/.exec(rule);
   if (!match) return rule;
 
   const [, predicate, argsStr] = match;
   const args = argsStr.split(',').map((a) => a.trim());
-  const conditionLabel = CONDITION_LABELS[args[0]?.toUpperCase()] || args[0];
+  const label = conditionLabel(t, args[0] || '');
 
   if (predicate === 'possible') {
-    return `Matched the symptom pattern for ${conditionLabel}`;
+    return t('diagnosis.matchedPattern', { condition: label });
   }
   if (predicate === 'risk_level') {
     const level = args[1] || '';
-    return `Risk level assessed as ${level.charAt(0).toUpperCase()}${level.slice(1)}`;
+    return t('diagnosis.riskAssessed', {
+      level: level.charAt(0).toUpperCase() + level.slice(1),
+    });
   }
   return rule;
 }
@@ -25,7 +33,8 @@ interface DiagnosisCardProps {
 }
 
 function DiagnosisCard({ condition, explanation, triggeredRules = [] }: DiagnosisCardProps) {
-  const label = CONDITION_LABELS[condition] || condition;
+  const { t } = useLanguage();
+  const label = conditionLabel(t, condition);
 
   return (
     <div className="diagnosis-card">
@@ -41,7 +50,7 @@ function DiagnosisCard({ condition, explanation, triggeredRules = [] }: Diagnosi
       {triggeredRules.length > 0 && (
         <ul className="diagnosis-card-rules">
           {triggeredRules.map((rule) => (
-            <li key={rule}>{formatTriggeredRule(rule)}</li>
+            <li key={rule}>{formatTriggeredRule(t, rule)}</li>
           ))}
         </ul>
       )}

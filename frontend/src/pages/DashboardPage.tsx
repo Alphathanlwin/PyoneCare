@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 import { getAssessments } from '../api/assessment';
 import RiskBadge from '../components/RiskBadge';
 import { formatDate } from '../utils/format';
 import type { Assessment } from '../types/api';
 
-const RISK_LEVELS: { level: string; description: string }[] = [
-  { level: 'LOW', description: 'Maintain good hygiene — brush twice daily and floss.' },
-  { level: 'MEDIUM', description: 'Possible early-stage condition — see a dentist within 1 month.' },
-  { level: 'HIGH', description: 'Likely active condition — see a dentist within 1 week.' },
+const RISK_LEVELS: { level: string; descKey: string }[] = [
+  { level: 'LOW', descKey: 'riskDesc.LOW' },
+  { level: 'MEDIUM', descKey: 'riskDesc.MEDIUM' },
+  { level: 'HIGH', descKey: 'riskDesc.HIGH' },
 ];
 
 const formatTime = (isoString: string): string =>
@@ -17,6 +18,7 @@ const formatTime = (isoString: string): string =>
 
 function DashboardPage() {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const [assessments, setAssessments] = useState<Assessment[]>([]);
@@ -39,7 +41,7 @@ function DashboardPage() {
         }
       } catch {
         if (!cancelled) {
-          setError('Could not load your assessment history right now.');
+          setError(t('dashboard.errorLoad'));
         }
       } finally {
         if (!cancelled) {
@@ -52,41 +54,41 @@ function DashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [t]);
 
-  const displayName = user?.full_name || user?.email || 'there';
+  const displayName = user?.full_name || user?.email || t('dashboard.there');
   const lastAssessment = assessments[0];
 
   return (
     <div className="container dashboard-page">
       <div className="dashboard-hero">
         <div className="dashboard-hero-left">
-          <h1 className="dashboard-welcome">Welcome back, {displayName.split(' ')[0]}</h1>
-          <p className="dashboard-hero-sub">
-            Your oral health at a glance — run a quick assessment or review your latest results.
-          </p>
+          <h1 className="dashboard-welcome">
+            {t('dashboard.welcome', { name: displayName.split(' ')[0] })}
+          </h1>
+          <p className="dashboard-hero-sub">{t('dashboard.heroSub')}</p>
         </div>
         <div className="dashboard-cta-group">
           <button className="dashboard-cta dashboard-cta--live" onClick={() => navigate('/assessment/live')}>
             <SparkleIcon />
-            Live AI Screening
+            {t('dashboard.liveScreening')}
           </button>
           <button className="dashboard-cta" onClick={() => navigate('/assessment/new')}>
             <PlusIcon />
-            Start New Assessment
+            {t('dashboard.startNew')}
           </button>
         </div>
       </div>
 
       <div className="stats-row">
         <div className="stat-card">
-          <div className="stat-label">Total Assessments</div>
+          <div className="stat-label">{t('dashboard.totalAssessments')}</div>
           <div className="stat-value">{loading || error ? '—' : total}</div>
-          <div className="stat-sub">completed so far</div>
+          <div className="stat-sub">{t('dashboard.completedSoFar')}</div>
         </div>
 
         <div className="stat-card">
-          <div className="stat-label">Last Risk Level</div>
+          <div className="stat-label">{t('dashboard.lastRiskLevel')}</div>
           {lastAssessment ? (
             <>
               <RiskBadge level={lastAssessment.risk_level} size="lg" />
@@ -98,28 +100,30 @@ function DashboardPage() {
         </div>
 
         <div className="stat-card">
-          <div className="stat-label">Last Assessment Date</div>
+          <div className="stat-label">{t('dashboard.lastAssessmentDate')}</div>
           <div className="stat-value">{lastAssessment ? formatDate(lastAssessment.created_at) : '—'}</div>
-          <div className="stat-sub">{lastAssessment ? formatTime(lastAssessment.created_at) : 'No assessments yet'}</div>
+          <div className="stat-sub">
+            {lastAssessment ? formatTime(lastAssessment.created_at) : t('dashboard.noAssessmentsYet')}
+          </div>
         </div>
       </div>
 
       <div className="middle-row">
         <div className="recent-card">
           <div className="recent-head">
-            <div className="recent-title">Recent Assessments</div>
+            <div className="recent-title">{t('dashboard.recentAssessments')}</div>
             <Link to="/history" className="view-all-link">
-              View all history
+              {t('dashboard.viewAllHistory')}
               <ArrowRightIcon />
             </Link>
           </div>
 
-          {loading && <div className="recent-empty">Loading your assessments…</div>}
+          {loading && <div className="recent-empty">{t('dashboard.loadingAssessments')}</div>}
 
           {!loading && error && <div className="recent-empty recent-empty--error">{error}</div>}
 
           {!loading && !error && assessments.length === 0 && (
-            <div className="recent-empty">No assessments yet. Start your first assessment above.</div>
+            <div className="recent-empty">{t('dashboard.empty')}</div>
           )}
 
           {!loading &&
@@ -133,8 +137,10 @@ function DashboardPage() {
                 <span className="recent-row-date">{formatDate(assessment.created_at)}</span>
                 <RiskBadge level={assessment.risk_level} size="sm" />
                 <span className="recent-row-count">
-                  {(assessment.conditions_detected || []).length} condition
-                  {(assessment.conditions_detected || []).length === 1 ? '' : 's'} detected
+                  {t('dashboard.conditionDetected', {
+                    count: (assessment.conditions_detected || []).length,
+                    s: (assessment.conditions_detected || []).length === 1 ? '' : 's',
+                  })}
                 </span>
                 <ChevronRightIcon />
               </Link>
@@ -142,21 +148,21 @@ function DashboardPage() {
         </div>
 
         <div className="risk-reference-card">
-          <div className="risk-reference-title">Understanding Your Risk</div>
+          <div className="risk-reference-title">{t('dashboard.riskTitle')}</div>
 
-          {RISK_LEVELS.map(({ level, description }) => (
+          {RISK_LEVELS.map(({ level, descKey }) => (
             <div className="risk-level-row" key={level}>
               <span className={`risk-level-dot risk-level-dot--${level.toLowerCase()}`}></span>
               <div className="risk-level-text">
-                <div className="risk-level-name">{level}</div>
-                <div className="risk-level-desc">{description}</div>
+                <div className="risk-level-name">{t(`risk.${level}`)}</div>
+                <div className="risk-level-desc">{t(descKey)}</div>
               </div>
             </div>
           ))}
 
           <div className="dashboard-disclaimer">
             <InfoIcon />
-            <span>Not a medical diagnosis. Consult a licensed dentist.</span>
+            <span>{t('dashboard.disclaimer')}</span>
           </div>
         </div>
       </div>

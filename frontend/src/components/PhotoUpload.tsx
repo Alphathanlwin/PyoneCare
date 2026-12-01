@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent, type DragEvent, type MouseEvent } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_SIZE_MB = 5;
@@ -10,6 +11,7 @@ interface PhotoUploadProps {
 }
 
 function PhotoUpload({ value, onChange }: PhotoUploadProps) {
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState('');
@@ -21,12 +23,12 @@ function PhotoUpload({ value, onChange }: PhotoUploadProps) {
     if (!file) return;
 
     if (!ACCEPTED_TYPES.includes(file.type)) {
-      setError('Unsupported format. Please use a JPEG, PNG, or WEBP image.');
+      setError(t('photo.unsupported'));
       return;
     }
 
     if (file.size > MAX_SIZE_BYTES) {
-      setError(`File is too large. Maximum size is ${MAX_SIZE_MB} MB.`);
+      setError(t('photo.tooLarge', { size: MAX_SIZE_MB }));
       return;
     }
 
@@ -36,7 +38,7 @@ function PhotoUpload({ value, onChange }: PhotoUploadProps) {
       onChange(typeof reader.result === 'string' ? reader.result : null);
     };
     reader.onerror = () => {
-      setError('Could not read the file. Please try again.');
+      setError(t('photo.readError'));
     };
     reader.readAsDataURL(file);
   };
@@ -73,7 +75,7 @@ function PhotoUpload({ value, onChange }: PhotoUploadProps) {
 
   return (
     <div className="photo-upload">
-      <span className="photo-upload-label">Upload a mouth photo (optional)</span>
+      <span className="photo-upload-label">{t('photo.label')}</span>
 
       <input
         ref={inputRef}
@@ -85,9 +87,9 @@ function PhotoUpload({ value, onChange }: PhotoUploadProps) {
 
       {value ? (
         <div className="photo-upload-preview">
-          <img src={value} alt="Mouth photo preview" className="photo-upload-thumb" />
+          <img src={value} alt={t('photo.preview')} className="photo-upload-thumb" />
           <button type="button" className="photo-upload-remove" onClick={handleRemove}>
-            Remove
+            {t('photo.remove')}
           </button>
         </div>
       ) : (
@@ -101,9 +103,10 @@ function PhotoUpload({ value, onChange }: PhotoUploadProps) {
         >
           <UploadIcon />
           <span className="photo-upload-prompt">
-            Drag & drop your mouth photo here, or <span className="photo-upload-browse">browse</span>
+            {t('photo.prompt')}{' '}
+            <span className="photo-upload-browse">{t('photo.browse')}</span>
           </span>
-          <span className="photo-upload-meta">JPEG, PNG, or WEBP · Max {MAX_SIZE_MB} MB</span>
+          <span className="photo-upload-meta">{t('photo.meta', { size: MAX_SIZE_MB })}</span>
         </button>
       )}
 

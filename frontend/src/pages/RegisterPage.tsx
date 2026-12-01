@@ -2,8 +2,10 @@ import { useState, useEffect, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useLanguage } from '../context/LanguageContext';
 import { register } from '../api/auth';
 import AuthSidePanel from '../components/AuthSidePanel';
+import LanguageToggle from '../components/LanguageToggle';
 import type { ApiErrorLike } from '../types/api';
 import pyoneCareLogo from '../assets/brand/pyonecare-logo.png';
 
@@ -30,6 +32,7 @@ function RegisterPage() {
 
   const { isAuthenticated } = useAuth();
   const { showToast } = useToast();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -47,25 +50,25 @@ function RegisterPage() {
     const newErrors: RegisterFieldErrors = {};
 
     if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('validation.emailRequired');
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
+      newErrors.email = t('validation.emailInvalid');
     }
 
     if (!formData.full_name.trim()) {
-      newErrors.full_name = 'Full name is required';
+      newErrors.full_name = t('validation.fullNameRequired');
     } else if (formData.full_name.length > 150) {
-      newErrors.full_name = 'Full name must be less than 150 characters';
+      newErrors.full_name = t('validation.fullNameMax');
     }
 
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('validation.passwordRequired');
     } else if (formData.password.length < 8) {
-      newErrors.password = 'Password must be at least 8 characters';
+      newErrors.password = t('validation.passwordMin');
     }
 
     if (formData.date_of_birth && new Date(formData.date_of_birth) >= new Date()) {
-      newErrors.date_of_birth = 'Date of birth must be in the past';
+      newErrors.date_of_birth = t('validation.dobPast');
     }
 
     setErrors(newErrors);
@@ -94,8 +97,8 @@ function RegisterPage() {
       const response = await register(payload);
 
       if (response.success && response.data) {
-        setSuccessMessage('Account created successfully! Please sign in.');
-        showToast('Account created successfully.', 'success');
+        setSuccessMessage(t('register.success'));
+        showToast(t('register.successToast'), 'success');
         setFormData({
           email: '',
           password: '',
@@ -110,7 +113,7 @@ function RegisterPage() {
         err.response?.data?.error?.message ||
         err.response?.data?.detail ||
         err.response?.data?.message ||
-        'Registration failed. Please try again.';
+        t('register.failed');
       setServerError(message);
       showToast(message, 'error');
     } finally {
@@ -120,16 +123,19 @@ function RegisterPage() {
 
   return (
     <div className="auth-page">
+      <div className="auth-lang-toggle">
+        <LanguageToggle />
+      </div>
       <div className="auth-card">
         <div className="auth-header">
           <img src={pyoneCareLogo} alt="PyoneCare" className="auth-logo-image" />
-          <h1 className="auth-title">Create Account</h1>
-          <p>Join us and start managing your oral health.</p>
+          <h1 className="auth-title">{t('register.title')}</h1>
+          <p>{t('register.subtitle')}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
-            <label className="form-label" htmlFor="full_name">Full Name</label>
+            <label className="form-label" htmlFor="full_name">{t('register.fullNameLabel')}</label>
             <input
               type="text"
               id="full_name"
@@ -138,7 +144,7 @@ function RegisterPage() {
               value={formData.full_name}
               onChange={handleChange}
               onBlur={validate}
-              placeholder="Enter your full name"
+              placeholder={t('register.fullNamePlaceholder')}
               disabled={loading}
               maxLength={150}
             />
@@ -146,7 +152,7 @@ function RegisterPage() {
           </div>
 
           <div className="form-group">
-            <label className="form-label" htmlFor="email">Email Address</label>
+            <label className="form-label" htmlFor="email">{t('login.emailLabel')}</label>
             <input
               type="email"
               id="email"
@@ -155,14 +161,14 @@ function RegisterPage() {
               value={formData.email}
               onChange={handleChange}
               onBlur={validate}
-              placeholder="Enter your email"
+              placeholder={t('login.emailPlaceholder')}
               disabled={loading}
             />
             {errors.email && <span className="form-error">{errors.email}</span>}
           </div>
 
           <div className="form-group">
-            <label className="form-label" htmlFor="password">Password</label>
+            <label className="form-label" htmlFor="password">{t('login.passwordLabel')}</label>
             <input
               type="password"
               id="password"
@@ -171,14 +177,14 @@ function RegisterPage() {
               value={formData.password}
               onChange={handleChange}
               onBlur={validate}
-              placeholder="Enter your password"
+              placeholder={t('login.passwordPlaceholder')}
               disabled={loading}
             />
             {errors.password && <span className="form-error">{errors.password}</span>}
           </div>
 
           <div className="form-group">
-            <label className="form-label" htmlFor="date_of_birth">Date of Birth (Optional)</label>
+            <label className="form-label" htmlFor="date_of_birth">{t('register.dobLabel')}</label>
             <input
               type="date"
               id="date_of_birth"
@@ -200,17 +206,17 @@ function RegisterPage() {
               {loading ? (
                 <>
                   <span className="spinner"></span>
-                  Creating account...
+                  {t('register.creating')}
                 </>
               ) : (
-                'Create Account'
+                t('register.submit')
               )}
             </button>
           </div>
         </form>
 
         <div className="auth-switch">
-          Already have an account? <a href="/login">Sign in</a>
+          {t('register.haveAccount')} <a href="/login">{t('register.signIn')}</a>
         </div>
       </div>
 

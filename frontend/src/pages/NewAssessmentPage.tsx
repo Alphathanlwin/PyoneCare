@@ -2,6 +2,7 @@ import { useState, Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createAssessment } from '../api/assessment';
 import { useToast } from '../context/ToastContext';
+import { useLanguage } from '../context/LanguageContext';
 import SymptomToggle from '../components/SymptomToggle';
 import PhotoUpload from '../components/PhotoUpload';
 import SymptomIntakeChat from '../components/SymptomIntakeChat';
@@ -16,6 +17,7 @@ function NewAssessmentPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const { showToast } = useToast();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   const step = STEPS[stepIndex];
@@ -61,7 +63,7 @@ function NewAssessmentPage() {
         photos: { front: photoBase64, upper: null, lower: null },
       });
       if (response.success && response.data) {
-        showToast('Assessment submitted successfully.', 'success');
+        showToast(t('assessment.submitSuccess'), 'success');
         navigate(`/assessment/${response.data.id}/result`, { state: { assessment: response.data } });
       }
     } catch (err) {
@@ -69,7 +71,7 @@ function NewAssessmentPage() {
       const message =
         e.response?.data?.error?.message ||
         e.response?.data?.detail ||
-        'Could not submit your assessment. Please try again.';
+        t('assessment.submitError');
       setError(message);
       showToast(message, 'error');
     } finally {
@@ -90,7 +92,9 @@ function NewAssessmentPage() {
               >
                 {idx < stepIndex ? <CheckIcon /> : <span>{s.id}</span>}
               </div>
-              <div className={`stepper-label ${idx <= stepIndex ? 'stepper-label--active' : ''}`}>{s.label}</div>
+              <div className={`stepper-label ${idx <= stepIndex ? 'stepper-label--active' : ''}`}>
+                {t(`symptomSteps.${s.id}.label`)}
+              </div>
             </div>
             {idx < STEPS.length - 1 && (
               <div className={`stepper-connector ${idx < stepIndex ? 'stepper-connector--done' : ''}`}></div>
@@ -105,10 +109,10 @@ function NewAssessmentPage() {
 
       <div className="step-header">
         <div className="step-count">
-          STEP {stepNumber} OF {STEPS.length}
+          {t('assessment.stepOf', { current: stepNumber, total: STEPS.length })}
         </div>
-        <h1 className="step-title">{step.title}</h1>
-        <p className="step-desc">{step.description}</p>
+        <h1 className="step-title">{t(`symptomSteps.${step.id}.title`)}</h1>
+        <p className="step-desc">{t(`symptomSteps.${step.id}.description`)}</p>
       </div>
 
       <SymptomIntakeChat onApply={handleIntakeApply} />
@@ -117,8 +121,8 @@ function NewAssessmentPage() {
         {step.symptoms.map((s) => (
           <SymptomToggle
             key={s.key}
-            label={s.label}
-            hint={s.hint}
+            label={t(`symptoms.${s.key}.label`)}
+            hint={t(`symptoms.${s.key}.hint`)}
             value={symptoms[s.key]}
             onChange={(value) => handleToggle(s.key, value)}
             aiFilled={aiFilledKeys.has(s.key)}
@@ -134,14 +138,14 @@ function NewAssessmentPage() {
         {!isFirstStep && (
           <button type="button" className="step-nav-btn step-nav-btn--back" onClick={goBack} disabled={submitting}>
             <ArrowLeftIcon />
-            Back
+            {t('assessment.back')}
           </button>
         )}
 
         <div className="assessment-footer-spacer"></div>
 
         <div className="assessment-hint">
-          {yesCount} of {step.symptoms.length} marked yes
+          {t('assessment.markedYes', { yes: yesCount, total: step.symptoms.length })}
         </div>
 
         {isLastStep ? (
@@ -149,15 +153,15 @@ function NewAssessmentPage() {
             {submitting ? (
               <>
                 <span className="spinner"></span>
-                Submitting...
+                {t('assessment.submitting')}
               </>
             ) : (
-              'Submit Assessment'
+              t('assessment.submit')
             )}
           </button>
         ) : (
           <button type="button" className="step-nav-btn step-nav-btn--next" onClick={goNext} disabled={submitting}>
-            Next Step
+            {t('assessment.nextStep')}
             <ArrowRightIcon />
           </button>
         )}

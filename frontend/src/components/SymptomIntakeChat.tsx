@@ -1,15 +1,8 @@
 import { useState } from 'react';
 import { chatIntake } from '../api/chat';
-import { SYMPTOM_QUESTIONS } from '../data/symptomQuestions';
+import { useLanguage } from '../context/LanguageContext';
 import { apiErrorMessage } from '../utils/apiError';
 import type { SymptomMap } from '../types/api';
-
-const SYMPTOM_LABELS: Record<string, string> = Object.fromEntries(
-  SYMPTOM_QUESTIONS.map((s) => [s.key, s.label]),
-);
-
-const INTAKE_ERROR_FALLBACK =
-  "Dr. Ava's AI assistant is unavailable right now — please use the toggles below instead.";
 
 interface SymptomIntakeChatProps {
   onApply: (symptoms: SymptomMap) => void;
@@ -19,6 +12,7 @@ interface SymptomIntakeChatProps {
 // symptoms in their own words and have /chat/intake pre-fill the matching
 // YES/NO toggles below, which the user can still review and override.
 function SymptomIntakeChat({ onApply }: SymptomIntakeChatProps) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
@@ -37,14 +31,14 @@ function SymptomIntakeChat({ onApply }: SymptomIntakeChatProps) {
       const keys = Object.keys(symptoms);
 
       if (keys.length === 0) {
-        setError("Dr. Ava couldn't match any known symptoms in that description — try being more specific.");
+        setError(t('intake.noMatch'));
       } else {
         onApply(symptoms);
-        setAppliedLabels(keys.map((key) => SYMPTOM_LABELS[key] || key));
+        setAppliedLabels(keys.map((key) => t(`symptoms.${key}.label`)));
         setText('');
       }
     } catch (err) {
-      setError(apiErrorMessage(err, INTAKE_ERROR_FALLBACK));
+      setError(apiErrorMessage(err, t('intake.errorFallback')));
     } finally {
       setLoading(false);
     }
@@ -54,7 +48,7 @@ function SymptomIntakeChat({ onApply }: SymptomIntakeChatProps) {
     return (
       <button type="button" className="intake-chat-trigger" onClick={() => setOpen(true)}>
         <SparkleIcon />
-        Describe your symptoms in your own words
+        {t('intake.trigger')}
       </button>
     );
   }
@@ -64,19 +58,17 @@ function SymptomIntakeChat({ onApply }: SymptomIntakeChatProps) {
       <div className="intake-chat-header">
         <span className="intake-chat-title">
           <SparkleIcon />
-          Describe your symptoms
+          {t('intake.title')}
         </span>
-        <button type="button" className="intake-chat-close" onClick={() => setOpen(false)} aria-label="Close">
+        <button type="button" className="intake-chat-close" onClick={() => setOpen(false)} aria-label={t('intake.close')}>
           &times;
         </button>
       </div>
-      <p className="intake-chat-hint">
-        Tell Dr. Ava what's going on and she'll fill in the matching toggles below for you to review.
-      </p>
+      <p className="intake-chat-hint">{t('intake.hint')}</p>
       <textarea
         className="form-input intake-chat-textarea"
         rows={3}
-        placeholder="e.g. My tooth hurts when I drink something cold and my gums bleed a little when I brush."
+        placeholder={t('intake.placeholder')}
         value={text}
         onChange={(e) => setText(e.target.value)}
         disabled={loading}
@@ -91,17 +83,17 @@ function SymptomIntakeChat({ onApply }: SymptomIntakeChatProps) {
           {loading ? (
             <>
               <span className="spinner"></span>
-              Reading...
+              {t('intake.reading')}
             </>
           ) : (
-            'Fill in from my description'
+            t('intake.fill')
           )}
         </button>
       </div>
       {error && <div className="form-error intake-chat-error">{error}</div>}
       {appliedLabels && (
         <div className="intake-chat-applied">
-          Filled in: {appliedLabels.join(', ')}. Double-check the toggles below.
+          {t('intake.filled', { labels: appliedLabels.join(', ') })}
         </div>
       )}
     </div>

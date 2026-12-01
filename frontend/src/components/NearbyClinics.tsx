@@ -1,10 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { getNearbyClinics, searchClinics } from '../api/clinic';
+import { useLanguage, type TranslateFn } from '../context/LanguageContext';
 import { apiErrorMessage } from '../utils/apiError';
 import type { Clinic } from '../types/api';
-
-const CLINIC_ERROR_FALLBACK =
-  'Nearby clinic search is unavailable right now — please try again later.';
 
 type SearchStatus = 'idle' | 'loading' | 'done' | 'error';
 
@@ -38,24 +36,25 @@ function getCurrentPosition(): Promise<GeolocationPosition> {
 
 // When precise location isn't available we don't dead-end — we just tell the
 // user to use the area box below instead.
-function locationErrorMessage(err: unknown): string {
+function locationErrorMessage(err: unknown, t: TranslateFn): string {
   const e = err as LocationErrorLike;
   if (e.code === 'INSECURE_CONTEXT' || e.code === 'UNSUPPORTED' || e.code === 1) {
-    return "Couldn't use your device location. Type your area below to search instead.";
+    return t('clinics.locFail1');
   }
   if (e.code === 2) {
-    return "Your location couldn't be determined. Type your area below to search instead.";
+    return t('clinics.locFail2');
   }
   if (e.code === 3) {
-    return 'Getting your location timed out. Type your area below, or try again.';
+    return t('clinics.locFail3');
   }
-  return "Couldn't get your location. Type your area below to search instead.";
+  return t('clinics.locFail4');
 }
 
 // "Find nearby clinics" (Phase 5): tries precise geolocation first, and always
 // offers a free-text area search (GET /clinics/search) as a fallback that
 // works with no location permission and on any origin.
 function NearbyClinics() {
+  const { t } = useLanguage();
   const [status, setStatus] = useState<SearchStatus>('idle');
   const [clinics, setClinics] = useState<Clinic[]>([]);
   const [error, setError] = useState('');
@@ -71,7 +70,7 @@ function NearbyClinics() {
     try {
       position = await getCurrentPosition();
     } catch (err) {
-      setError(locationErrorMessage(err));
+      setError(locationErrorMessage(err, t));
       setStatus('error');
       return;
     }
@@ -82,7 +81,7 @@ function NearbyClinics() {
       setClinics(response?.data?.items || []);
       setStatus('done');
     } catch (err) {
-      setError(apiErrorMessage(err, CLINIC_ERROR_FALLBACK));
+      setError(apiErrorMessage(err, t('clinics.errorFallback')));
       setStatus('error');
     }
   };
@@ -101,7 +100,7 @@ function NearbyClinics() {
       setClinics(response?.data?.items || []);
       setStatus('done');
     } catch (err) {
-      setError(apiErrorMessage(err, CLINIC_ERROR_FALLBACK));
+      setError(apiErrorMessage(err, t('clinics.errorFallback')));
       setStatus('error');
     }
   };
@@ -111,7 +110,7 @@ function NearbyClinics() {
       <input
         type="text"
         className="form-input"
-        placeholder="Search by area, e.g. Mandalay or Yangon"
+        placeholder={t('clinics.areaPlaceholder')}
         value={area}
         onChange={(e) => setArea(e.target.value)}
         disabled={status === 'loading'}
@@ -121,7 +120,7 @@ function NearbyClinics() {
         className="btn-secondary"
         disabled={status === 'loading' || area.trim().length < 2}
       >
-        Search
+        {t('clinics.search')}
       </button>
     </form>
   );
@@ -131,7 +130,7 @@ function NearbyClinics() {
       <div className="nearby-clinics">
         <button type="button" className="btn-secondary nearby-clinics-trigger" onClick={runNearby}>
           <PinIcon />
-          Find clinics near me
+          {t('clinics.findNearMe')}
         </button>
         {areaForm}
       </div>
@@ -143,11 +142,11 @@ function NearbyClinics() {
       <div className="nearby-clinics-header">
         <span className="nearby-clinics-title">
           <PinIcon />
-          Dental Clinics
+          {t('clinics.dentalClinics')}
         </span>
         {status !== 'loading' && (
           <button type="button" className="nearby-clinics-refresh" onClick={runNearby}>
-            Use my location
+            {t('clinics.useMyLocation')}
           </button>
         )}
       </div>
@@ -157,14 +156,14 @@ function NearbyClinics() {
       {status === 'loading' && (
         <div className="nearby-clinics-loading">
           <span className="spinner"></span>
-          Searching…
+          {t('clinics.searching')}
         </div>
       )}
 
       {status === 'error' && <div className="form-error nearby-clinics-error">{error}</div>}
 
       {status === 'done' && clinics.length === 0 && (
-        <p className="text-muted">No dental clinics were found.</p>
+        <p className="text-muted">{t('clinics.none')}</p>
       )}
 
       {status === 'done' && clinics.length > 0 && (
@@ -182,7 +181,9 @@ function NearbyClinics() {
                     </span>
                   )}
                   {clinic.distance_km != null && (
-                    <span className="clinic-card-distance">{clinic.distance_km.toFixed(1)} km away</span>
+                    <span className="clinic-card-distance">
+                      {t('clinics.kmAway', { distance: clinic.distance_km.toFixed(1) })}
+                    </span>
                   )}
                 </div>
               </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from '../context/LanguageContext';
 import { URGENCY_LABELS, URGENT_LEVELS } from '../data/clinicalLabels';
 
 interface RecommendationCardProps {
@@ -7,8 +8,9 @@ interface RecommendationCardProps {
 }
 
 function RecommendationCard({ action, urgency, conditionLabel }: RecommendationCardProps) {
+  const { t } = useLanguage();
   const isUrgent = URGENT_LEVELS.has(urgency);
-  const label = URGENCY_LABELS[urgency] || urgency;
+  const label = URGENCY_LABELS[urgency] ? t(`urgency.${urgency}`) : urgency;
 
   return (
     <div className="recommendation-card">

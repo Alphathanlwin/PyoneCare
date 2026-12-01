@@ -5,6 +5,7 @@ import SymptomVoiceStep from '../components/SymptomVoiceStep';
 import GuidedCapture from '../components/GuidedCapture';
 import { createAssessment } from '../api/assessment';
 import { useToast } from '../context/ToastContext';
+import { useLanguage } from '../context/LanguageContext';
 import { buildResultSummary } from '../utils/resultSummary';
 import { SYMPTOM_QUESTIONS } from '../data/symptomQuestions';
 import { CAPTURE_ANGLES, type PhotoMap } from '../data/captureAngles';
@@ -18,6 +19,7 @@ const stripDataUrlPrefix = (dataUrl: string | null | undefined): string | null =
 
 function LiveScreeningPage() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   const [screen, setScreen] = useState<Screen>('intro');
   const [symptoms, setSymptoms] = useState<SymptomMap | null>(null);
@@ -34,16 +36,16 @@ function LiveScreeningPage() {
 
   if (screen === 'intro') {
     pose = 'idle';
-    caption = "Hi, I'm Dr. Ava. Let's do a quick smile check together.";
+    caption = t('live.introCaption');
   } else if (screen === 'analyzing') {
     pose = 'processing';
-    caption = 'Give me a moment while I take a look...';
+    caption = t('live.analyzingCaption');
   } else if (screen === 'reveal') {
     pose = 'reveal';
-    caption = buildResultSummary(assessment);
+    caption = buildResultSummary(assessment, t);
   } else if (screen === 'error') {
     pose = 'sorry';
-    caption = "Sorry, something went wrong while I was analyzing your smile. Let's try that again.";
+    caption = t('live.errorCaption');
   }
 
   // --- submit the real assessment once both symptoms + photos are collected ------
@@ -65,7 +67,7 @@ function LiveScreeningPage() {
         if (response.success && response.data) {
           setAssessment(response.data);
         } else {
-          const message = 'Something went wrong while analyzing your smile.';
+          const message = t('live.analyzeError');
           setSubmitError(message);
           showToast(message, 'error');
         }
@@ -74,7 +76,7 @@ function LiveScreeningPage() {
         if (!cancelled) {
           const e = error as ApiErrorLike;
           const message =
-            e?.response?.data?.error?.message || 'Something went wrong while analyzing your smile.';
+            e?.response?.data?.error?.message || t('live.analyzeError');
           setSubmitError(message);
           showToast(message, 'error');
         }
@@ -141,7 +143,7 @@ function LiveScreeningPage() {
 
   return (
     <div className="live-screening">
-      <button type="button" className="live-exit" onClick={handleExit} aria-label="Exit live screening">
+      <button type="button" className="live-exit" onClick={handleExit} aria-label={t('live.exitAria')}>
         <XIcon />
       </button>
 
@@ -169,21 +171,25 @@ interface IntroScreenProps {
 }
 
 function IntroScreen({ pose, caption, onStart }: IntroScreenProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="live-content live-content--center">
       <AiGuide state={pose} caption={caption} size="lg" layout="stage" />
 
       <div className="live-headline">
-        <div className="live-eyebrow">Live AI Screening</div>
-        <h1 className="live-title">Let&apos;s check your smile</h1>
+        <div className="live-eyebrow">{t('live.eyebrow')}</div>
+        <h1 className="live-title">{t('live.title')}</h1>
       </div>
 
       <button type="button" className="live-btn-primary" onClick={onStart}>
-        Start Smile Check
+        {t('live.start')}
         <ArrowIcon />
       </button>
 
-      <p className="live-footnote">Takes about 2 minutes · {SYMPTOM_QUESTIONS.length} questions · 3 photos</p>
+      <p className="live-footnote">
+        {t('live.footnoteIntro', { questions: SYMPTOM_QUESTIONS.length })}
+      </p>
     </div>
   );
 }
@@ -196,13 +202,14 @@ interface AnalyzingScreenProps {
 }
 
 function AnalyzingScreen({ pose, caption, percent, photos }: AnalyzingScreenProps) {
+  const { t } = useLanguage();
   const scanIndex = Math.min(2, Math.floor(percent / 34));
 
   return (
     <div className="live-content live-content--center">
       <AiGuide state={pose} caption={caption} size="md" layout="stage" />
 
-      <h1 className="live-title live-title--sm">Reading your scans</h1>
+      <h1 className="live-title live-title--sm">{t('live.readingScans')}</h1>
 
       <div className="live-thumbs">
         {CAPTURE_ANGLES.map((angle, i) => {
@@ -211,10 +218,12 @@ function AnalyzingScreen({ pose, caption, percent, photos }: AnalyzingScreenProp
           return (
             <div className="live-thumb" key={angle.id}>
               <div className={`live-thumb-photo live-thumb-photo--${status}`}>
-                {src && <img src={src} alt={angle.label} className="live-thumb-img" />}
+                {src && <img src={src} alt={t(`angle.${angle.id}.label`)} className="live-thumb-img" />}
                 {status !== 'queued' && <div className="live-thumb-scanline"></div>}
               </div>
-              <span className={`live-thumb-label ${status === 'queued' ? 'live-thumb-label--dim' : ''}`}>{angle.label}</span>
+              <span className={`live-thumb-label ${status === 'queued' ? 'live-thumb-label--dim' : ''}`}>
+                {t(`angle.${angle.id}.label`)}
+              </span>
             </div>
           );
         })}
@@ -222,7 +231,7 @@ function AnalyzingScreen({ pose, caption, percent, photos }: AnalyzingScreenProp
 
       <div className="live-progress-block">
         <div className="live-progress-head">
-          <span>Checking gum tissue</span>
+          <span>{t('live.checkingGum')}</span>
           <span className="live-progress-percent">{percent}%</span>
         </div>
         <div className="live-track">
@@ -231,7 +240,10 @@ function AnalyzingScreen({ pose, caption, percent, photos }: AnalyzingScreenProp
       </div>
 
       <p className="live-footnote">
-        {Object.values(photos || {}).filter(Boolean).length} of {CAPTURE_ANGLES.length} photos captured
+        {t('live.photosCaptured', {
+          captured: Object.values(photos || {}).filter(Boolean).length,
+          total: CAPTURE_ANGLES.length,
+        })}
       </p>
     </div>
   );
@@ -246,6 +258,7 @@ interface RevealScreenProps {
 }
 
 function RevealScreen({ pose, caption, assessment, onViewResults, onRetake }: RevealScreenProps) {
+  const { t } = useLanguage();
   const riskLevel = (assessment?.risk_level || 'LOW').toUpperCase();
   const diagnosisCount = assessment?.diagnoses?.length || 0;
 
@@ -255,24 +268,27 @@ function RevealScreen({ pose, caption, assessment, onViewResults, onRetake }: Re
         <AiGuide state={pose} caption={caption} size="md" layout="stage" />
         <div className={`live-risk-badge live-risk-badge--${riskLevel.toLowerCase()}`}>
           <ShieldIcon />
-          {riskLevel} RISK
+          {t('live.risk', { level: t(`risk.${riskLevel}`) })}
         </div>
       </div>
 
-      <h1 className="live-title live-title--sm">Here&apos;s what I found</h1>
+      <h1 className="live-title live-title--sm">{t('live.whatIFound')}</h1>
 
       <p className="live-footnote">
         {diagnosisCount === 0
-          ? 'No specific conditions detected'
-          : `${diagnosisCount} condition${diagnosisCount === 1 ? '' : 's'} detected`}
+          ? t('live.noConditions')
+          : t('live.conditionsDetected', {
+              count: diagnosisCount,
+              s: diagnosisCount === 1 ? '' : 's',
+            })}
       </p>
 
       <button type="button" className="live-btn-primary" onClick={onViewResults}>
-        View full results
+        {t('live.viewResults')}
         <ArrowIcon />
       </button>
       <button type="button" className="live-link-btn" onClick={onRetake}>
-        Retake screening
+        {t('live.retake')}
       </button>
     </div>
   );
@@ -286,18 +302,20 @@ interface ErrorScreenProps {
 }
 
 function ErrorScreen({ pose, caption, onRetry, onExit }: ErrorScreenProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="live-content live-content--center">
       <AiGuide state={pose} caption={caption} size="md" layout="stage" />
 
-      <h1 className="live-title live-title--sm">Let&apos;s try again</h1>
+      <h1 className="live-title live-title--sm">{t('live.tryAgain')}</h1>
 
       <button type="button" className="live-btn-primary" onClick={onRetry}>
-        Retry Smile Check
+        {t('live.retry')}
         <ArrowIcon />
       </button>
       <button type="button" className="live-link-btn" onClick={onExit}>
-        Exit to dashboard
+        {t('live.exitDashboard')}
       </button>
     </div>
   );

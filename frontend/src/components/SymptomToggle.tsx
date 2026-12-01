@@ -1,3 +1,5 @@
+import { useLanguage } from '../context/LanguageContext';
+
 function CheckIcon() {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -15,6 +17,7 @@ interface SymptomToggleProps {
 }
 
 function SymptomToggle({ label, hint, value, onChange, aiFilled = false }: SymptomToggleProps) {
+  const { t } = useLanguage();
   const active = value === true;
 
   return (
@@ -37,14 +40,14 @@ function SymptomToggle({ label, hint, value, onChange, aiFilled = false }: Sympt
           className={`symptom-pill ${value ? 'symptom-pill--active' : ''}`}
           onClick={() => onChange(true)}
         >
-          YES
+          {t('symptom.yes')}
         </button>
         <button
           type="button"
           className={`symptom-pill ${!value ? 'symptom-pill--active' : ''}`}
           onClick={() => onChange(false)}
         >
-          NO
+          {t('symptom.no')}
         </button>
       </div>
     </div>

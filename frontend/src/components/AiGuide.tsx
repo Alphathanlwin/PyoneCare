@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import { speak, stopSpeaking, type SpeechHandle } from '../utils/speech';
 import type { AiGuideState } from '../types/ui';
 import avaWelcome from '../assets/ava/ava-welcome.png';
@@ -44,6 +45,7 @@ function AiGuide({
   size = 'lg',
   layout = 'stage',
 }: AiGuideProps) {
+  const { t } = useLanguage();
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [frame, setFrame] = useState(0);
   const cancelRef = useRef<SpeechHandle | null>(null);
@@ -95,7 +97,7 @@ function AiGuide({
           ></span>
         ))}
         <span className="ai-guide-speaker-label">
-          {isSpeaking ? 'Dr. Ava is speaking' : 'Dr. Ava'}
+          {isSpeaking ? t('aiGuide.speaking') : t('aiGuide.name')}
         </span>
       </div>
       <p className="ai-guide-caption">{caption}</p>

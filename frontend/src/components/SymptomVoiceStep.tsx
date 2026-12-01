@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import AiGuide from './AiGuide';
 import ProgressDots from './ProgressDots';
+import { useLanguage } from '../context/LanguageContext';
 import { SYMPTOM_QUESTIONS, initialSymptoms } from '../data/symptomQuestions';
 import type { SymptomMap } from '../types/api';
 
@@ -12,6 +13,7 @@ interface SymptomVoiceStepProps {
 // SYMPTOM_QUESTIONS source, same symptoms{} shape, one question at a time.
 // Yes/No stay disabled until Dr. Ava finishes speaking the question.
 function SymptomVoiceStep({ onComplete }: SymptomVoiceStepProps) {
+  const { t } = useLanguage();
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<SymptomMap>(initialSymptoms);
   const [confirming, setConfirming] = useState(false);
@@ -22,6 +24,8 @@ function SymptomVoiceStep({ onComplete }: SymptomVoiceStepProps) {
   const answerInProgress = useRef(false);
 
   const question = SYMPTOM_QUESTIONS[index];
+  const questionText = question ? t(`symptoms.${question.key}.question`) : '';
+  const questionHint = question ? t(`symptoms.${question.key}.hint`) : '';
 
   useEffect(() => {
     answerInProgress.current = false;
@@ -35,7 +39,7 @@ function SymptomVoiceStep({ onComplete }: SymptomVoiceStepProps) {
 
   const answerable = answerableIndex === index;
   const pose = confirming ? 'great_job' : 'idle';
-  const caption = confirming ? 'Got it, thanks!' : question.question;
+  const caption = confirming ? t('voice.gotIt') : questionText;
 
   const handleSpeakEnd = () => {
     setAnswerableIndex(index);
@@ -69,8 +73,8 @@ function SymptomVoiceStep({ onComplete }: SymptomVoiceStepProps) {
         <div className="live-icon-badge">
           <DropletIcon />
         </div>
-        <h2 className="live-question-text">{question.question}</h2>
-        <p className="live-question-hint">{question.hint}</p>
+        <h2 className="live-question-text">{questionText}</h2>
+        <p className="live-question-hint">{questionHint}</p>
       </div>
 
       <div className="live-answers">
@@ -81,7 +85,7 @@ function SymptomVoiceStep({ onComplete }: SymptomVoiceStepProps) {
           onClick={() => handleAnswer(true)}
         >
           <CheckIcon />
-          Yes
+          {t('voice.yes')}
         </button>
         <button
           type="button"
@@ -90,7 +94,7 @@ function SymptomVoiceStep({ onComplete }: SymptomVoiceStepProps) {
           onClick={() => handleAnswer(false)}
         >
           <XIcon />
-          No
+          {t('voice.no')}
         </button>
       </div>
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../context/LanguageContext';
 import AiGuide from './AiGuide';
 import ProgressDots from './ProgressDots';
 import MouthGuide from './MouthGuide';
@@ -15,6 +16,7 @@ interface GuidedCaptureProps {
 // SymptomVoiceStep's shape: owns its own state machine, calls onComplete once
 // with the full {front, upper, lower} base64 payload.
 function GuidedCapture({ onComplete }: GuidedCaptureProps) {
+  const { t } = useLanguage();
   const [cameraStatus, setCameraStatus] = useState<CameraStatus>('requesting');
   // Many browsers show the camera permission prompt as a small address-bar
   // icon rather than a modal — easy to miss, and the getUserMedia() promise
@@ -152,14 +154,18 @@ function GuidedCapture({ onComplete }: GuidedCaptureProps) {
       <div className="live-content live-content--center">
         <AiGuide
           state="sorry"
-          caption="No worries, let's use photos you already have."
+          caption={t('capture.noCamera')}
           size="md"
           layout="stage"
         />
 
         <span className="live-angle-chip">
           <CameraOffIcon />
-          {angle.label} · {angleIndex + 1} of {CAPTURE_ANGLES.length}
+          {t('capture.angleChip', {
+            label: t(`angle.${angle.id}.label`),
+            current: angleIndex + 1,
+            total: CAPTURE_ANGLES.length,
+          })}
         </span>
 
         <PhotoUpload value={photos[angle.id]} onChange={handleFallbackPhoto} />
@@ -177,21 +183,23 @@ function GuidedCapture({ onComplete }: GuidedCaptureProps) {
         <div className="live-camera-top">
           <span className="live-angle-chip">
             <CameraIcon />
-            {angle.label} · {angleIndex + 1} of {CAPTURE_ANGLES.length}
+            {t('capture.angleChip', {
+              label: t(`angle.${angle.id}.label`),
+              current: angleIndex + 1,
+              total: CAPTURE_ANGLES.length,
+            })}
           </span>
         </div>
 
         {cameraStatus === 'requesting' && (
           <div className="live-camera-loading">
             <span className="spinner"></span>
-            <p>Turning on your camera…</p>
+            <p>{t('capture.turningOn')}</p>
             {slowRequest && (
               <div className="live-camera-slow">
-                <p className="live-camera-slow-hint">
-                  Still waiting? Check your browser's address bar for a camera permission prompt.
-                </p>
+                <p className="live-camera-slow-hint">{t('capture.slowHint')}</p>
                 <button type="button" className="live-link-btn" onClick={handleSkipToUpload}>
-                  Skip camera, upload a photo instead
+                  {t('capture.skip')}
                 </button>
               </div>
             )}
@@ -199,7 +207,7 @@ function GuidedCapture({ onComplete }: GuidedCaptureProps) {
         )}
 
         {cameraStatus === 'granted' && pendingCapture && (
-          <img src={pendingCapture} alt="Captured preview" className="live-camera-video" />
+          <img src={pendingCapture} alt={t('capture.previewAlt')} className="live-camera-video" />
         )}
 
         {cameraStatus === 'granted' && !pendingCapture && (
@@ -213,14 +221,14 @@ function GuidedCapture({ onComplete }: GuidedCaptureProps) {
               className="live-camera-video"
             />
             <MouthGuide shape={angle.shape} />
-            <p className="live-guide-hint">{angle.hint}</p>
+            <p className="live-guide-hint">{t(`angle.${angle.id}.hint`)}</p>
           </>
         )}
 
         <div className="live-ava-float">
           <AiGuide
             state={pendingCapture ? 'great_job' : 'look_here'}
-            caption={pendingCapture ? 'Looks good — keep it, or try again?' : angle.caption}
+            caption={pendingCapture ? t('capture.looksGood') : t(`angle.${angle.id}.caption`)}
             size="sm"
             layout="float"
           />
@@ -241,11 +249,11 @@ function GuidedCapture({ onComplete }: GuidedCaptureProps) {
               }}
             >
               <RefreshIcon />
-              Retake
+              {t('capture.retake')}
             </button>
             <button type="button" className="live-confirm-btn live-confirm-btn--use" onClick={handleUsePhoto}>
               <CheckIcon />
-              Use Photo
+              {t('capture.usePhoto')}
             </button>
           </div>
         ) : (
@@ -258,7 +266,7 @@ function GuidedCapture({ onComplete }: GuidedCaptureProps) {
               className="live-shutter"
               disabled={cameraStatus !== 'granted' || !videoReady}
               onClick={handleShutter}
-              aria-label="Capture photo"
+              aria-label={t('capture.captureAria')}
             >
               <span className="live-shutter-core"></span>
             </button>
@@ -269,7 +277,7 @@ function GuidedCapture({ onComplete }: GuidedCaptureProps) {
         )}
 
         <p className="live-capture-hint">
-          {pendingCapture ? 'Retake if it looks blurry or off-center' : 'Tap to capture · Hold steady'}
+          {pendingCapture ? t('capture.retakeHint') : t('capture.tapHint')}
         </p>
       </div>
 

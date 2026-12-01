@@ -2,8 +2,10 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useLanguage } from '../context/LanguageContext';
 import { login } from '../api/auth';
 import AuthSidePanel from '../components/AuthSidePanel';
+import LanguageToggle from '../components/LanguageToggle';
 import type { ApiErrorLike } from '../types/api';
 import pyoneCareLogo from '../assets/brand/pyonecare-logo.png';
 
@@ -21,6 +23,7 @@ function LoginPage() {
 
   const { login: authLogin, isAuthenticated } = useAuth();
   const { showToast } = useToast();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -33,15 +36,15 @@ function LoginPage() {
     const newErrors: FieldErrors = {};
 
     if (!email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = t('validation.emailRequired');
     } else if (!/\S+@\S+\.\S+/.test(email)) {
-      newErrors.email = 'Please enter a valid email address';
+      newErrors.email = t('validation.emailInvalid');
     }
 
     if (!password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = t('validation.passwordRequired');
     } else if (password.length < 8) {
-      newErrors.password = 'Password must be at least 8 characters';
+      newErrors.password = t('validation.passwordMin');
     }
 
     setErrors(newErrors);
@@ -64,7 +67,7 @@ function LoginPage() {
       if (response.success && response.data) {
         const { access_token, user } = response.data;
         authLogin(access_token, user || { id: 'current-user' });
-        showToast('Login successful.', 'success');
+        showToast(t('login.success'), 'success');
         navigate('/');
       }
     } catch (error) {
@@ -73,7 +76,7 @@ function LoginPage() {
         e.response?.data?.error?.message ||
         e.response?.data?.detail ||
         e.response?.data?.message ||
-        'Login failed. Please check your credentials.';
+        t('login.failed');
       setServerError(message);
       showToast(message, 'error');
     } finally {
@@ -83,16 +86,19 @@ function LoginPage() {
 
   return (
     <div className="auth-page">
+      <div className="auth-lang-toggle">
+        <LanguageToggle />
+      </div>
       <div className="auth-card">
         <div className="auth-header">
           <img src={pyoneCareLogo} alt="PyoneCare" className="auth-logo-image" />
-          <h1 className="auth-title">Sign In</h1>
-          <p>Welcome back! Sign in to access your account.</p>
+          <h1 className="auth-title">{t('login.title')}</h1>
+          <p>{t('login.subtitle')}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
-            <label className="form-label" htmlFor="email">Email Address</label>
+            <label className="form-label" htmlFor="email">{t('login.emailLabel')}</label>
             <input
               type="email"
               id="email"
@@ -100,14 +106,14 @@ function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               onBlur={validate}
-              placeholder="Enter your email"
+              placeholder={t('login.emailPlaceholder')}
               disabled={loading}
             />
             {errors.email && <span className="form-error">{errors.email}</span>}
           </div>
 
           <div className="form-group">
-            <label className="form-label" htmlFor="password">Password</label>
+            <label className="form-label" htmlFor="password">{t('login.passwordLabel')}</label>
             <input
               type="password"
               id="password"
@@ -115,7 +121,7 @@ function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onBlur={validate}
-              placeholder="Enter your password"
+              placeholder={t('login.passwordPlaceholder')}
               disabled={loading}
             />
             {errors.password && <span className="form-error">{errors.password}</span>}
@@ -128,17 +134,17 @@ function LoginPage() {
               {loading ? (
                 <>
                   <span className="spinner"></span>
-                  Signing in...
+                  {t('login.signingIn')}
                 </>
               ) : (
-                'Sign In'
+                t('login.submit')
               )}
             </button>
           </div>
         </form>
 
         <div className="auth-switch">
-          Don't have an account? <a href="/register">Sign up</a>
+          {t('login.noAccount')} <a href="/register">{t('login.signUp')}</a>
         </div>
       </div>
 
