@@ -111,21 +111,21 @@ const en: Dictionary = {
   'assessment.submitError': 'Could not submit your assessment. Please try again.',
 
   // Result
-  'result.loading': 'Loading your result...',
+  'result.loading': 'Loading result',
   'result.notFound': 'This assessment could not be found.',
   'result.loadError': 'Could not load this assessment result.',
   'result.backToDashboard': 'Back to Dashboard',
-  'result.title': 'Your Assessment Result',
-  'result.conditionsDetected': 'Conditions Detected',
+  'result.title': 'Assessment result',
+  'result.conditionsDetected': 'Conditions found',
   'result.noConditions':
     'No specific conditions were detected. Keep up your oral hygiene routine!',
   'result.recommendations': 'Recommendations',
-  'result.findDentist': 'Find a Dentist',
-  'result.haveQuestion': 'Have a Question?',
+  'result.findDentist': 'Find a dentist',
+  'result.haveQuestion': 'Ask a question',
   'result.disclaimer':
     'This is not a medical diagnosis. Consult a licensed dentist for an accurate evaluation.',
-  'result.viewHistory': 'View History',
-  'result.startNew': 'Start New Assessment',
+  'result.viewHistory': 'History',
+  'result.startNew': 'New assessment',
 
   // Diagnosis / recommendation cards
   'diagnosis.matchedPattern': 'Matched the symptom pattern for {condition}',
@@ -137,7 +137,7 @@ const en: Dictionary = {
   'chat.voiceOn': 'Turn on spoken answers',
   'chat.hint': "Answers are limited to this assessment's own results.",
   'chat.speaking': 'Dr. Ava is speaking…',
-  'chat.thinking': 'Dr. Ava is thinking...',
+  'chat.thinking': 'Thinking',
   'chat.placeholder': 'e.g. Why was I flagged for gingivitis?',
   'chat.send': 'Send',
   'chat.errorFallback':
@@ -249,19 +249,19 @@ const en: Dictionary = {
   'angle.lower.caption': 'Last one — look down and open, so I can see the lower teeth.',
 
   // Clinical labels
-  'conditions.DENTAL_CAVITY': 'Dental Cavity',
+  'conditions.DENTAL_CAVITY': 'Dental cavity',
   'conditions.GINGIVITIS': 'Gingivitis',
-  'conditions.TOOTH_ABSCESS': 'Tooth Abscess',
-  'conditions.ENAMEL_EROSION': 'Enamel Erosion',
-  'conditions.CANKER_SORES': 'Canker Sores',
-  'conditions.TOOTH_SENSITIVITY': 'Tooth Sensitivity',
+  'conditions.TOOTH_ABSCESS': 'Tooth abscess',
+  'conditions.ENAMEL_EROSION': 'Enamel erosion',
+  'conditions.CANKER_SORES': 'Canker sores',
+  'conditions.TOOTH_SENSITIVITY': 'Tooth sensitivity',
   'urgency.IMMEDIATE': 'Immediate',
-  'urgency.WITHIN_1_WEEK': 'Within 1 Week',
-  'urgency.WITHIN_1_MONTH': 'Within 1 Month',
-  'urgency.MONITOR_AT_HOME': 'Monitor at Home',
+  'urgency.WITHIN_1_WEEK': 'Within 1 week',
+  'urgency.WITHIN_1_MONTH': 'Within 1 month',
+  'urgency.MONITOR_AT_HOME': 'Monitor at home',
 
   // Result summary
-  'summary.good': "Good news — I didn't spot anything concerning. Keep up your routine!",
+  'summary.good': "Good news — I didn't spot anything concerning. Keep up your routine",
   'summary.others': ' and {count} other thing{s}',
   'summary.high': "I found signs of {top}{others}. I'd recommend seeing a dentist soon.",
   'summary.medium': 'I spotted signs of {top}{others} — worth keeping an eye on.',
@@ -460,7 +460,7 @@ const my: Dictionary = {
   'assessment.submitError': 'သင့်စစ်ဆေးမှုကို တင်သွင်းမရပါ။ ထပ်မံကြိုးစားပါ။',
 
   // Result
-  'result.loading': 'သင့်ရလဒ်ကို ဖွင့်နေသည်...',
+  'result.loading': 'ရလဒ်ကို ဖွင့်နေသည်',
   'result.notFound': 'ဤစစ်ဆေးမှုကို ရှာမတွေ့ပါ။',
   'result.loadError': 'ဤစစ်ဆေးမှုရလဒ်ကို ဖွင့်မရပါ။',
   'result.backToDashboard': 'ဒက်ရှ်ဘုတ်သို့ ပြန်ရန်',
@@ -469,10 +469,10 @@ const my: Dictionary = {
   'result.noConditions': 'သီးခြား အခြေအနေ မတွေ့ရပါ။ သင့်ခံတွင်းသန့်ရှင်းရေးကို ဆက်လုပ်ပါ။',
   'result.recommendations': 'အကြံပြုချက်များ',
   'result.findDentist': 'သွားဆရာဝန် ရှာရန်',
-  'result.haveQuestion': 'မေးခွန်း ရှိပါသလား။',
+  'result.haveQuestion': 'မေးခွန်း မေးရန်',
   'result.disclaimer': 'ဤသည် ဆေးဘက်ဆိုင်ရာ ရောဂါရှာဖွေတွေ့ရှိမှု မဟုတ်ပါ။ တိကျသော အကဲဖြတ်မှုအတွက် လိုင်စင်ရ သွားဆရာဝန်နှင့် တိုင်ပင်ပါ။',
-  'result.viewHistory': 'မှတ်တမ်း ကြည့်ရန်',
-  'result.startNew': 'အသစ်စစ်ဆေးမှု စတင်ရန်',
+  'result.viewHistory': 'မှတ်တမ်း',
+  'result.startNew': 'အသစ်စစ်ဆေးမှု',
 
   // Diagnosis / recommendation cards
   'diagnosis.matchedPattern': '{condition} ၏ ရောဂါလက္ခဏာ ပုံစံနှင့် ကိုက်ညီသည်',
@@ -484,7 +484,7 @@ const my: Dictionary = {
   'chat.voiceOn': 'အသံဖြင့် ဖြေကြားမှုကို ဖွင့်ရန်',
   'chat.hint': 'ဖြေကြားချက်များသည် ဤစစ်ဆေးမှု၏ ရလဒ်များအတွက်သာ ဖြစ်သည်။',
   'chat.speaking': 'Dr. Ava ပြောနေသည်…',
-  'chat.thinking': 'Dr. Ava စဉ်းစားနေသည်...',
+  'chat.thinking': 'စဉ်းစားနေသည်',
   'chat.placeholder': 'ဥပမာ - ကျွန်ုပ်ကို သွားဖုံးရောဂါ ဘာကြောင့် သတိပေးခဲ့သလဲ။',
   'chat.send': 'ပို့ရန်',
   'chat.errorFallback': 'Dr. Ava ၏ ချတ်အကူအညီကို ယခု အသုံးပြု၍မရပါ — နောက်မှ ထပ်မံကြိုးစားပါ။',

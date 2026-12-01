@@ -98,15 +98,15 @@ function ResultPage() {
     <div className="container result-page">
       <div className="result-header">
         <div className="result-header-top">
-          <span className="result-date">{formatDate(assessment.created_at)}</span>
+          <h1 className="page-title">{t('result.title')}</h1>
           <RiskBadge level={assessment.risk_level} size="lg" />
         </div>
+
+        <div className="result-date">{formatDate(assessment.created_at)}</div>
 
         <div className="result-ava-row">
           <AiGuide state="reveal" caption={buildResultSummary(assessment, t)} size="sm" layout="float" />
         </div>
-
-        <h1 className="page-title">{t('result.title')}</h1>
       </div>
 
       <section className="result-section">
