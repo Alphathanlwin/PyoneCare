@@ -70,9 +70,6 @@ function SymptomVoiceStep({ onComplete }: SymptomVoiceStepProps) {
       </div>
 
       <div className="live-question-card">
-        <div className="live-icon-badge">
-          <DropletIcon />
-        </div>
         <h2 className="live-question-text">{questionText}</h2>
         <p className="live-question-hint">{questionHint}</p>
       </div>
@@ -100,14 +97,6 @@ function SymptomVoiceStep({ onComplete }: SymptomVoiceStepProps) {
 
       <ProgressDots total={SYMPTOM_QUESTIONS.length} current={index} />
     </div>
-  );
-}
-
-function DropletIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12 3s7 7.5 7 12a7 7 0 1 1-14 0c0-4.5 7-12 7-12z" stroke="#0ea5e9" strokeWidth="1.6" strokeLinejoin="round" />
-    </svg>
   );
 }
 
