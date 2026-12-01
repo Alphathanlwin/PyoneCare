@@ -37,8 +37,9 @@ EXPLAIN_SYSTEM_TEMPLATE = (
     "outside this data. This assessment's result (the sole source of truth — "
     "Prolog already produced it; you only explain it in plain language):\n\n"
     "{context}\n\n"
-    "Answer the user's question using ONLY the information above. If the "
-    "question asks about anything not covered by this data (a different "
+    "Answer the user's question using ONLY the information above, in short "
+    "plain sentences without markdown, asterisks, hashtags or bullet symbols. "
+    "If the question asks about anything not covered by this data (a different "
     "condition, a new diagnosis, general medical advice, or anything "
     f'unrelated), reply with exactly: "{EXPLAIN_REFUSAL}"'
 )

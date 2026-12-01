@@ -3,6 +3,7 @@ import { chatExplain } from '../api/chat';
 import { useLanguage } from '../context/LanguageContext';
 import { speak, stopSpeaking, type SpeechHandle } from '../utils/speech';
 import { apiErrorMessage } from '../utils/apiError';
+import avaWarm from '../assets/ava/ava-warm.png';
 import type { ChatMessage } from '../types/ui';
 
 interface ChatPanelProps {
@@ -91,7 +92,10 @@ function ChatPanel({ assessmentId }: ChatPanelProps) {
   return (
     <div className="chat-panel">
       <div className="chat-panel-header">
-        <span className="chat-panel-title">{t('chat.title')}</span>
+        <span className="chat-panel-title">
+          <img src={avaWarm} alt="" className="chat-avatar" />
+          {t('chat.title')}
+        </span>
         <button
           type="button"
           className={`chat-voice-toggle ${voiceEnabled ? 'chat-voice-toggle--on' : ''}`}
@@ -107,17 +111,23 @@ function ChatPanel({ assessmentId }: ChatPanelProps) {
       {messages.length > 0 && (
         <div className="chat-messages" ref={listRef}>
           {messages.map((message, i) => (
-            <div key={i} className={`chat-message chat-message--${message.role}`}>
-              {message.role === 'assistant' && speakingIndex === i && (
-                <span className="chat-message-speaking">{t('chat.speaking')}</span>
-              )}
-              <p>{message.text}</p>
+            <div key={i} className={`chat-row chat-row--${message.role}`}>
+              {message.role === 'assistant' && <img src={avaWarm} alt="" className="chat-avatar" />}
+              <div className={`chat-message chat-message--${message.role}`}>
+                {message.role === 'assistant' && speakingIndex === i && (
+                  <span className="chat-message-speaking">{t('chat.speaking')}</span>
+                )}
+                <ChatText text={message.text} />
+              </div>
             </div>
           ))}
           {loading && (
-            <div className="chat-message chat-message--assistant chat-message--loading">
-              <span className="spinner"></span>
-              {t('chat.thinking')}
+            <div className="chat-row chat-row--assistant">
+              <img src={avaWarm} alt="" className="chat-avatar" />
+              <div className="chat-message chat-message--assistant chat-message--loading">
+                <span className="spinner"></span>
+                {t('chat.thinking')}
+              </div>
             </div>
           )}
         </div>
@@ -145,6 +155,32 @@ function ChatPanel({ assessmentId }: ChatPanelProps) {
         </button>
       </div>
     </div>
+  );
+}
+
+const INLINE_MARKUP = /(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+
+function ChatText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split('\n').map((line, i) => {
+        const isHeading = /^#{1,6}\s+/.test(line);
+        const body = line.replace(/^#{1,6}\s+/, '');
+        const content = body.split(INLINE_MARKUP).map((part, j) => {
+          if (part.startsWith('***') && part.endsWith('***')) {
+            return <strong key={j}><em>{part.slice(3, -3)}</em></strong>;
+          }
+          if (part.startsWith('**') && part.endsWith('**')) {
+            return <strong key={j}>{part.slice(2, -2)}</strong>;
+          }
+          if (part.startsWith('*') && part.endsWith('*')) {
+            return <em key={j}>{part.slice(1, -1)}</em>;
+          }
+          return part;
+        });
+        return <p key={i}>{isHeading ? <strong>{content}</strong> : content}</p>;
+      })}
+    </>
   );
 }
 

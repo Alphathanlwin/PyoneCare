@@ -1308,9 +1308,9 @@ button {
 
 .step-count {
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--color-primary);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--color-text-muted);
 }
 
 .step-title {
@@ -1381,10 +1381,10 @@ button {
 }
 
 .symptom-toggle-ai-badge {
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: var(--color-primary);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #0369a1;
   background: rgba(14, 165, 233, 0.12);
   border: 1px solid rgba(14, 165, 233, 0.3);
   border-radius: var(--radius-full);
@@ -1413,9 +1413,9 @@ button {
 }
 
 .symptom-pill--active {
-  background: var(--color-primary);
-  color: white;
-  border-color: var(--color-primary);
+  background: #0369a1;
+  color: #ffffff;
+  border-color: #0369a1;
 }
 
 .photo-upload {
@@ -2790,22 +2790,21 @@ video.live-camera-video {
 .intake-chat-trigger {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  background: transparent;
-  border: 1px dashed var(--color-border-light);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  color: var(--color-primary-light);
+  color: var(--color-text);
   font-size: 0.875rem;
   font-weight: 500;
-  padding: var(--spacing-sm) var(--spacing-md);
+  padding: 10px 16px;
   margin-bottom: var(--spacing-md);
   cursor: pointer;
-  transition: border-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .intake-chat-trigger:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  background: var(--color-surface-2);
+  border-color: var(--color-border-light);
 }
 
 .intake-chat {
@@ -2820,12 +2819,10 @@ video.live-camera-video {
 }
 
 .intake-chat-title {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-sm);
   font-family: var(--font-heading);
-  font-weight: 600;
-  color: var(--color-primary-light);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-text);
 }
 
 .intake-chat-close {
@@ -2892,9 +2889,22 @@ video.live-camera-video {
 }
 
 .chat-panel-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
   font-family: var(--font-heading);
   font-size: 0.9375rem;
   font-weight: 500;
+}
+
+.chat-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  flex-shrink: 0;
 }
 
 .chat-voice-toggle {
@@ -2932,6 +2942,21 @@ video.live-camera-video {
   padding-right: var(--spacing-xs);
 }
 
+.chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--spacing-sm);
+  width: 100%;
+}
+
+.chat-row--user {
+  justify-content: flex-end;
+}
+
+.chat-row .chat-message {
+  max-width: calc(100% - 36px);
+}
+
 .chat-message {
   max-width: 85%;
   padding: 0.625rem var(--spacing-md);
@@ -2943,12 +2968,14 @@ video.live-camera-video {
 .chat-message p {
   margin: 0;
   white-space: pre-wrap;
+  color: inherit;
 }
 
 .chat-message--user {
   align-self: flex-end;
-  background: #0369a1;
-  color: #ffffff;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
   border-bottom-right-radius: var(--radius-sm);
 }
 

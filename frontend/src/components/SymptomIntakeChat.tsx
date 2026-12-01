@@ -47,7 +47,6 @@ function SymptomIntakeChat({ onApply }: SymptomIntakeChatProps) {
   if (!open) {
     return (
       <button type="button" className="intake-chat-trigger" onClick={() => setOpen(true)}>
-        <SparkleIcon />
         {t('intake.trigger')}
       </button>
     );
@@ -56,10 +55,7 @@ function SymptomIntakeChat({ onApply }: SymptomIntakeChatProps) {
   return (
     <div className="intake-chat card">
       <div className="intake-chat-header">
-        <span className="intake-chat-title">
-          <SparkleIcon />
-          {t('intake.title')}
-        </span>
+        <span className="intake-chat-title">{t('intake.title')}</span>
         <button type="button" className="intake-chat-close" onClick={() => setOpen(false)} aria-label={t('intake.close')}>
           &times;
         </button>
@@ -97,18 +93,6 @@ function SymptomIntakeChat({ onApply }: SymptomIntakeChatProps) {
         </div>
       )}
     </div>
-  );
-}
-
-function SparkleIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M8 1.5l1.2 3.3 3.3 1.2-3.3 1.2L8 10.5l-1.2-3.3-3.3-1.2 3.3-1.2L8 1.5z"
-        fill="currentColor"
-      />
-      <path d="M13 9.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6z" fill="currentColor" />
-    </svg>
   );
 }
 
