@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { getAssessments } from '../api/assessment';
 import RiskBadge from '../components/RiskBadge';
@@ -17,7 +16,6 @@ const formatTime = (isoString: string): string =>
   new Date(isoString).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
 function DashboardPage() {
-  const { user } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
 
@@ -56,25 +54,20 @@ function DashboardPage() {
     };
   }, [t]);
 
-  const displayName = user?.full_name || user?.email || t('dashboard.there');
   const lastAssessment = assessments[0];
 
   return (
     <div className="container dashboard-page">
       <div className="dashboard-hero">
         <div className="dashboard-hero-left">
-          <h1 className="dashboard-welcome">
-            {t('dashboard.welcome', { name: displayName.split(' ')[0] })}
-          </h1>
+          <h1 className="dashboard-welcome">{t('dashboard.welcome')}</h1>
           <p className="dashboard-hero-sub">{t('dashboard.heroSub')}</p>
         </div>
         <div className="dashboard-cta-group">
           <button className="dashboard-cta dashboard-cta--live" onClick={() => navigate('/assessment/live')}>
-            <SparkleIcon />
             {t('dashboard.liveScreening')}
           </button>
           <button className="dashboard-cta" onClick={() => navigate('/assessment/new')}>
-            <PlusIcon />
             {t('dashboard.startNew')}
           </button>
         </div>
@@ -170,34 +163,13 @@ function DashboardPage() {
   );
 }
 
-function SparkleIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M8 1.5l1.2 3.8L13 6.5l-3.8 1.2L8 11.5l-1.2-3.8L3 6.5l3.8-1.2L8 1.5z"
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M7 1.5v11M1.5 7h11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function ArrowRightIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path
         d="M7 2.5l4.5 4.5L7 11.5M2 7h9.5"
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -208,16 +180,16 @@ function ArrowRightIcon() {
 function ChevronRightIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg" className="recent-row-chevron">
-      <path d="M5 3l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M5 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 function InfoIcon() {
   return (
-    <svg width="15" height="15" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="7" cy="7" r="6" stroke="currentColor" strokeWidth="1.3" />
-      <path d="M7 6.3v3.4M7 4.3v.01" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="7" cy="7" r="6" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M7 6.3v3.4M7 4.3v.01" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }

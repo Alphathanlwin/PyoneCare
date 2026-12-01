@@ -60,11 +60,11 @@ const en: Dictionary = {
   'validation.dobPast': 'Date of birth must be in the past',
 
   // Dashboard
-  'dashboard.welcome': 'Welcome back, {name}',
+  'dashboard.welcome': 'Your oral health',
   'dashboard.there': 'there',
   'dashboard.heroSub':
-    'Your oral health at a glance — run a quick assessment or review your latest results.',
-  'dashboard.liveScreening': 'Live AI Screening',
+    'Run a quick screening or review your latest result',
+  'dashboard.liveScreening': 'Live screening',
   'dashboard.startNew': 'Start New Assessment',
   'dashboard.totalAssessments': 'Total Assessments',
   'dashboard.completedSoFar': 'completed so far',
@@ -77,7 +77,7 @@ const en: Dictionary = {
   'dashboard.empty': 'No assessments yet. Start your first assessment above.',
   'dashboard.errorLoad': 'Could not load your assessment history right now.',
   'dashboard.conditionDetected': '{count} condition{s} detected',
-  'dashboard.riskTitle': 'Understanding Your Risk',
+  'dashboard.riskTitle': 'Risk levels',
   'dashboard.disclaimer': 'Not a medical diagnosis. Consult a licensed dentist.',
   'risk.LOW': 'LOW',
   'risk.MEDIUM': 'MEDIUM',
@@ -409,11 +409,11 @@ const my: Dictionary = {
   'validation.dobPast': 'မွေးနေ့သည် အတိတ်ကာလ ဖြစ်ရမည်',
 
   // Dashboard
-  'dashboard.welcome': 'ပြန်လည်ကြိုဆိုပါသည်၊ {name}',
+  'dashboard.welcome': 'သင့်ခံတွင်းကျန်းမာရေး',
   'dashboard.there': 'မိတ်ဆွေ',
   'dashboard.heroSub':
-    'သင့်ခံတွင်းကျန်းမာရေးကို တစ်ချက်ကြည့်ပါ — အမြန်စစ်ဆေးမှု ပြုလုပ်ပါ သို့မဟုတ် နောက်ဆုံးရလဒ်များကို ပြန်ကြည့်ပါ။',
-  'dashboard.liveScreening': 'တိုက်ရိုက် AI စစ်ဆေးမှု',
+    'အမြန်စစ်ဆေးမှု ပြုလုပ်ပါ သို့မဟုတ် နောက်ဆုံးရလဒ်ကို ပြန်ကြည့်ပါ',
+  'dashboard.liveScreening': 'တိုက်ရိုက် စစ်ဆေးမှု',
   'dashboard.startNew': 'အသစ်စစ်ဆေးမှု စတင်ရန်',
   'dashboard.totalAssessments': 'စုစုပေါင်း စစ်ဆေးမှုများ',
   'dashboard.completedSoFar': 'ယခုအထိ ပြီးစီး',
@@ -426,7 +426,7 @@ const my: Dictionary = {
   'dashboard.empty': 'စစ်ဆေးမှု မရှိသေးပါ။ အထက်တွင် ပထမဆုံး စစ်ဆေးမှုကို စတင်ပါ။',
   'dashboard.errorLoad': 'သင့်စစ်ဆေးမှုမှတ်တမ်းကို ယခု ဖွင့်မရပါ။',
   'dashboard.conditionDetected': 'အခြေအနေ {count} ခု တွေ့ရှိသည်',
-  'dashboard.riskTitle': 'သင့်အန္တရာယ်ကို နားလည်ခြင်း',
+  'dashboard.riskTitle': 'အန္တရာယ်အဆင့်များ',
   'dashboard.disclaimer': 'ဤသည် ဆေးဘက်ဆိုင်ရာ ရောဂါရှာဖွေတွေ့ရှိမှု မဟုတ်ပါ။ လိုင်စင်ရ သွားဆရာဝန်နှင့် တိုင်ပင်ပါ။',
   'risk.LOW': 'နိမ့်',
   'risk.MEDIUM': 'အလယ်အလတ်',
